@@ -1,9 +1,9 @@
 from django.urls import path,include
-from .views import BookApiView, BookModelViewSet
+from .views import BookApiView, BookModelViewSet, UserViewset
 from rest_framework.routers import DefaultRouter
 router= DefaultRouter()
 router.register('books',BookModelViewSet)
-
+router.register('auth',UserViewset,basename='auth')
 urlpatterns = [
     path('book-api/',BookApiView.as_view()),
     path('',include(router.urls))
@@ -14,3 +14,6 @@ urlpatterns = [
 # POST api/books      --> add the specified book
 # PUT api/books/id    --> update the specified book
 # DELETE api/books/id --> Delete the specified book
+
+# Authentication api's
+# http://127.0.0.1:8000/api/auth

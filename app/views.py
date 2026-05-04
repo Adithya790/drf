@@ -1,12 +1,19 @@
 from django.shortcuts import render
-from rest_framework.viewsets import ModelViewSet
+from rest_framework.viewsets import ModelViewSet,ViewSet
+from rest_framework.decorators import action
 from rest_framework.views import APIView
 from .models import Book
-from .serializers import BookSerializer
+from .serializers import BookSerializer, UserRegistrationSerializer, LoginSerializer
 from rest_framework.response import Response
 from rest_framework import status
+from rest_framework_simplejwt.tokens import RefreshToken
 
-
+def generate_token(user):
+    refresh = RefreshToken.for_user(user)
+    return {
+        "refresh":str(refresh),
+        "access":str(refresh.access_token)
+    }
 class BookApiView(APIView):
     def get(self,request):
         books = Book.objects.all()
@@ -26,3 +33,17 @@ class BookModelViewSet(ModelViewSet):
     queryset = Book.objects.all()
     serializer_class=BookSerializer
     
+class UserViewset(ViewSet):
+    @action(detail=False,methods=['post'])
+    def register(self,request):
+        serializer=UserRegistrationSerializer(data = request.data)
+        if serializer.is_valid():
+            user = serializer.save()
+            return Response({'message':'User registration successfull'})
+        return Response(serializer.errors,status=status.HTTP_400_BAD_REQUEST)
+    
+    @action(detail=False,methods=["post"])
+    def login(self,request):
+        serializer = LoginSerializer(data = request.data)
+        if serializer.is_valid():
+            
