@@ -45,5 +45,14 @@ class UserViewset(ViewSet):
     @action(detail=False,methods=["post"])
     def login(self,request):
         serializer = LoginSerializer(data = request.data)
+        print(serializer)
         if serializer.is_valid():
+            user = serializer.validated_data['user']
+            tokens = generate_token(user)
+            return Response({
+                'message':'login successfully',
+                'refresh':tokens['refresh'],
+                'access':tokens['access']
+            })
+        return Response({'errors':serializer.errors},status=status.HTTP_401_UNAUTHORIZED)
             
