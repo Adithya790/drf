@@ -1,9 +1,11 @@
 from django.urls import path,include
-from .views import BookApiView, BookModelViewSet, UserViewset
+from .views import BookApiView, BookModelViewSet, UserViewset, PermissionDemoViewsets, TaskViewSet
 from rest_framework.routers import DefaultRouter
 router= DefaultRouter()
 router.register('books',BookModelViewSet)
 router.register('auth',UserViewset,basename='auth')
+router.register('demo',PermissionDemoViewsets, basename='demo')
+router.register('tasks',TaskViewSet,basename='tasks')
 urlpatterns = [
     path('book-api/',BookApiView.as_view()),
     path('',include(router.urls))
